@@ -224,6 +224,10 @@ def parse_size(size_str):
     return result
 
 
+class OutputError(Exception):
+    """The output file could not be created or written."""
+
+
 class SplitFileWriter:
     """Write contiguous UTF-8 bytes to a single file or strict size-limited parts."""
 
@@ -379,6 +383,13 @@ def merge_files(directory, output_file, filters=None, verbose=False, quiet=False
     merged_count, skipped_count, duplicate_count = 0, 0, 0
     seen_files = set()
 
+    def write_output(data, split_at_whitespace=True):
+        """Report output failures as merge errors, not as skipped input files."""
+        try:
+            writer.write_bytes(data, split_at_whitespace)
+        except OSError as exc:
+            raise OutputError(f'Cannot write output file: {exc}') from exc
+
     try:
         for directory_root, root_label in zip(roots, root_labels):
             if not quiet:
@@ -437,17 +448,17 @@ def merge_files(directory, output_file, filters=None, verbose=False, quiet=False
                                         if len(roots) > 1 else relative)
                             header = (f'\n{"=" * 80}\nFile: {location}\n'
                                       f'{"=" * 80}\n\n')
-                            writer.write_bytes(header.encode('utf-8'),
-                                               split_at_whitespace=False)
+                            write_output(header.encode('utf-8'),
+                                         split_at_whitespace=False)
                             last_char = None
                             while True:
                                 chunk = source.read(8192)
                                 if not chunk:
                                     break
                                 last_char = chunk[-1]
-                                writer.write_bytes(chunk.encode('utf-8'))
+                                write_output(chunk.encode('utf-8'))
                             if last_char != '\n':
-                                writer.write_bytes(b'\n', split_at_whitespace=False)
+                                write_output(b'\n', split_at_whitespace=False)
                         seen_files.add(canonical)
                         merged_count += 1
                         if verbose and not quiet:
@@ -456,7 +467,7 @@ def merge_files(directory, output_file, filters=None, verbose=False, quiet=False
                         skipped_count += 1
                         if not quiet:
                             print(f'Warning: skipping {path}: {exc}', file=sys.stderr)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, OutputError) as exc:
         print(f'Error during merge: {exc}', file=sys.stderr)
         return False
     finally:

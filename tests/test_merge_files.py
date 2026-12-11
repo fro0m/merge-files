@@ -327,6 +327,18 @@ class CommandLineTest(TempDirTestCase):
         self.assertEqual(code, 1)
         self.assertIn('Not a valid input directory: does-not-exist', err)
 
+    def test_unwritable_output_is_an_error(self):
+        write('src/a.txt', 'a\n')
+        write('out/nested.txt', 'makes "out" a directory\n')
+        code, out, err = self.run_cli('src', '-o', 'out')
+        self.assertEqual(code, 1)
+        self.assertIn('Error during merge: Cannot write output file', err)
+        self.assertNotIn('Warning: skipping', err)  # the input files are fine
+        self.assertNotIn('Merge complete', out)
+        code, _, err = self.run_cli('src', '-o', 'out', '-q')
+        self.assertEqual(code, 1)
+        self.assertIn('Error during merge', err)  # quiet mode still reports it
+
     def test_unusable_option_values_are_usage_errors(self):
         write('src/a.txt', 'a\n')
         for args in (['src', '--max-size', '1XB'], ['src', '--max-size', '0'],

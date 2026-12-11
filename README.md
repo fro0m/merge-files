@@ -154,7 +154,7 @@ The summary on stdout lists the number of input directories, files merged, files
 | Code | Meaning |
 | --- | --- |
 | `0` | Finished. Nothing matching is also a success; no output is created then. |
-| `1` | An input directory does not exist, or `--max-size` is too small to hold one character. |
+| `1` | An input directory does not exist, `--max-size` is too small to hold one character, or the output file cannot be created or written. |
 | `2` | Invalid command line, for example `-v -q` or a malformed `--max-size`. |
 
 ## Python API
