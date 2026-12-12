@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "merge-files"
+name = "merge-files-cli"
 dynamic = ["version"]
 description = "Merge the text and source files of one or more directory trees into a single, optionally size-limited, output file."
 readme = "README.md"

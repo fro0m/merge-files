@@ -33,7 +33,7 @@ uv tool install git+https://github.com/fro0m/merge-files.git
 pip install .
 ```
 
-For a private checkout use the SSH URL instead: `git+ssh://git@github.com/fro0m/merge-files.git`.
+If you prefer SSH, use `git+ssh://git@github.com/fro0m/merge-files.git` instead of the HTTPS URL.
 
 ## Usage
 
@@ -202,4 +202,4 @@ python -m unittest discover -s tests -t .
 python -m build
 ```
 
-The distribution name is `merge-files`; the single module `merge_files.py` is the whole package, and the version is read from `merge_files.__version__`.
+The distribution is named `merge-files-cli` because `merge-files` on PyPI is an unrelated package; the command it installs is `merge-files`. The single module `merge_files.py` is the whole package, and the version is read from `merge_files.__version__`.
